@@ -4,4 +4,6 @@ data/
 __pycache__/
 *.pyc
 outputs/
+results/
 .DS_Store
+data
