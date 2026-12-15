@@ -1,0 +1,18 @@
+{
+  "scenario": "shared_effects",
+  "replicate": 0,
+  "models": "baselines",
+  "experts": [
+    "EUR_viprs",
+    "AFR_viprs",
+    "EAS_viprs",
+    "SAS_viprs",
+    "AMR_viprs"
+  ],
+  "n_train": 250,
+  "subset_seed": 0,
+  "weights_path": "/root/COMP565/PRSAgents/results/stage1/shared_effects/rep_00/source_weights.npz",
+  "best_single": "EUR_viprs",
+  "multiprs_alpha": 100.0,
+  "genotype_ridge_alpha": 10000.0
+}

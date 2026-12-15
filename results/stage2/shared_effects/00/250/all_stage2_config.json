@@ -1,0 +1,53 @@
+{
+  "scenario": "shared_effects",
+  "replicate": 0,
+  "models": "all",
+  "experts": [
+    "EUR_viprs",
+    "AFR_viprs",
+    "EAS_viprs",
+    "SAS_viprs",
+    "AMR_viprs"
+  ],
+  "n_train": 250,
+  "subset_seed": 0,
+  "weights_path": "/root/COMP565/PRSAgents/results/stage1/shared_effects/rep_00/source_weights.npz",
+  "best_single": "EUR_viprs",
+  "multiprs_alpha": 100.0,
+  "genotype_ridge_alpha": 10000.0,
+  "implementation": "provided compact teaching MoEPRS (moeprs.py)",
+  "gate_inputs": [
+    "PC1",
+    "PC2",
+    "PC3",
+    "PC4",
+    "PC5",
+    "PC6",
+    "PC7",
+    "PC8",
+    "PC9",
+    "PC10"
+  ],
+  "global_covariates": [
+    "age",
+    "sex",
+    "PC1",
+    "PC2",
+    "PC3",
+    "PC4",
+    "PC5",
+    "PC6",
+    "PC7",
+    "PC8",
+    "PC9",
+    "PC10"
+  ],
+  "gate": "linear",
+  "expert": "linear",
+  "n_pc": 10,
+  "l2_gate": 0.01,
+  "n_em": 40,
+  "seed": 0,
+  "n_iter": 40,
+  "shared_residual_variance": 0.09595197986695668
+}
