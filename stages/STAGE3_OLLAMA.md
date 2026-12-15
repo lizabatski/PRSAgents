@@ -44,17 +44,19 @@ Use `qwen3:8b`, `think=False`, and temperature 0 for the main comparison. Record
 
 ## 2 Reproduce the starter agent
 
+> This section describes the original course demo. For this team's three-fold CV implementation, use the [Stage 3 README](../code/stage3/README.md).
+
 The release includes `qwen_prs_agent.py`. It selects the five supplied VIPRS columns as fixed experts, fits a linear Stage 2 baseline, and exposes two tools: `evaluate_variant` and `select_variant`. It lets Qwen vary the gate PC count and penalty, returns validation diagnostics, and saves the actual conversation and tool results.
 
 Run this demonstration from the project directory:
 
 ```bash
-python qwen_prs_agent.py --project . --data data/shared_effects --model qwen3:8b --budget 6 --out outputs/qwen_demo
+python code/stage3/qwen_prs_agent.py --project . --data data/shared_effects --model qwen3:8b --budget 6 --out outputs/qwen_demo
 ```
 
 Replace the example data path with your assigned scenario and replicate. Inspect `outputs/qwen_demo/trace.json` and `predictions.csv`. Find an actual tool call, its hypothesis, the returned result, and the agent's final selection. A final answer without tool calls does not demonstrate an agent loop.
 
-This demonstration uses one validation split. Its six-evaluation budget includes the baseline. It is a setup exercise, not the completed Stage 3 submission or evidence of a performance improvement.
+The original demonstration used one validation split. The command above runs the updated controller with the saved training folds. Its six-evaluation budget includes the baseline. It is a setup exercise, not the completed Stage 3 submission or evidence of a performance improvement.
 
 ## 3 Preserve the MoE model constraints
 
@@ -124,8 +126,6 @@ Credit depends on actual LLM-driven experimentation, correct MoE constraints, fa
 - Ollama Python tool calling: https://docs.ollama.com/capabilities/tool-calling
 - Course model: https://ollama.com/library/qwen3:8b
 
-## Tools included in this student package
+## Tools in this repository
 
-`cv_tools.py` supplies a common-fold, twelve-candidate evaluator with fold-specific preprocessing, descriptive paired error changes, and a single validation confirmation. `fixed_search.py` uses it for a seeded non-LLM comparison. Wire the same evaluator into your own Ollama agent so both controllers use the same candidate space and folds. Extend the evaluator if you implement another permitted link family, and expose that family to both controllers.
-
-The `qwen_prs_agent.py` demonstration intentionally still uses one validation split. Replacing that tool with the CV evaluator is part of Stage 3. The supplied tools are scaffolding: submit your changes, derivations, and interpretation rather than treating a reference run as your implementation.
+The [Stage 3 README](../code/stage3/README.md) covers the Qwen controller, the random search comparison and the shared evaluator in `code/stage3/`. Both controllers read the [saved fold assignments](../results/stage3/folds/).
