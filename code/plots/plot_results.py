@@ -1,9 +1,11 @@
 """Build the Stage 2 figures and the full-size BLocPRS comparison.
 
 Run with python code/plots/plot_results.py from the PRSAgents root.
+The gate figure needs the v3 release in data/ or a directory given by --data.
 Curves and bars show means ± one standard error across matched replicates.
 Gate panels pool the same validation individuals for all five experts.
 """
+import argparse
 from pathlib import Path
 
 import matplotlib as mpl
@@ -12,6 +14,7 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
 import pandas as pd
+from sklearn.metrics.pairwise import cosine_similarity
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "results" / "stage2"
@@ -129,7 +132,30 @@ def model_comparison():
     save(fig, "model_comparison")
 
 
-def read_gates():
+def read_gates(data_dir):
+    """Join gates and genotypes by replicate and IID in ancestry_dependent.
+
+    Subtract the equally weighted mean of all six reference dosage profiles
+    (including NAT) from each genotype and profile. Cosine similarity across
+    the 1,000 variants is a descriptive proxy, not an ancestry proportion.
+    No gate information or phenotypes enter the similarity calculation.
+    """
+    with np.load(data_dir / "common" / "eval_genotypes.npz") as ref:
+        means = {pop: ref[f"dosage_{pop}"].mean(axis=0) for pop in (*EXPERTS, "NAT")}
+    center = np.mean(list(means.values()), axis=0)
+    profiles = np.stack([means[pop] for pop in EXPERTS]) - center
+
+    target = data_dir / "ancestry_dependent"
+    with np.load(target / "genotypes.npz") as genotypes:
+        ids = pd.Index(genotypes["iid"])
+        dosage = genotypes["dosage"]
+    with np.load(target / "labels.npz") as labels:
+        split = labels["split"]
+    with np.load(target / "covariates.npz") as covariates:
+        names = list(covariates["names"])
+        pcs = covariates["C"][:, :, [names.index("PC1"), names.index("PC2")]]
+
+
     cols = [f"{expert}_viprs" for expert in EXPERTS]
     frames = []
     for rep in REPS:
@@ -140,38 +166,61 @@ def read_gates():
                 not np.isfinite(df[["PC1", "PC2", *cols]]).all().all() or
                 (weights < 0).any() or not np.allclose(weights.sum(axis=1), 1)):
             raise ValueError(f"Invalid gate weights or validation IDs in {path}")
+        rows = ids.get_indexer(df.iid)
+        if not np.array_equal(np.sort(rows), np.flatnonzero(split[rep] == 1)):
+            raise ValueError(f"Validation IDs do not match the release in {path}")
+        np.testing.assert_allclose(df[["PC1", "PC2"]], pcs[rep, rows], atol=1e-7)
+        df[[f"{expert}_similarity" for expert in EXPERTS]] = cosine_similarity(
+            dosage[rep, rows] - center, profiles
+        )
         frames.append(df)
     # Draw in a common shuffled order so the last replicate does not dominate.
     return pd.concat(frames, ignore_index=True).sample(frac=1, random_state=0)
 
 
-def gate_weights():
-    data = read_gates()
-    fig, axes = plt.subplots(1, 5, sharex=True, sharey=True, figsize=(7.1, 2.05))
-    fig.subplots_adjust(left=.068, right=.892, top=.748, bottom=.24, wspace=.12)
-    fig.suptitle("MoEPRS gate weights under ancestry-dependent effects", y=.985)
-    cmap = LinearSegmentedColormap.from_list("weight", [
+def gate_weights(data_dir):
+    data = read_gates(data_dir)
+    fig, axes = plt.subplots(2, 5, sharex=True, sharey=True, figsize=(7.1, 3.48))
+    fig.subplots_adjust(left=.068, right=.88, top=.846, bottom=.14, wspace=.12, hspace=.18)
+    fig.suptitle("Genetic similarity to reference cohorts and MoEPRS gate weights", y=.99)
+    similarity = LinearSegmentedColormap.from_list("similarity", [
+        (0, "#DD9257"), (1/3, "#EBEFEE"), (.5, "#5BC6B4"),
+        (.67, "#178D96"), (.83, "#30538A"), (1, "#301B60")
+    ])
+    weight = LinearSegmentedColormap.from_list("weight", [
         (0, "#E4F5EF"), (.16, "#83D5C2"), (.32, "#239D9D"), (.56, "#325E99"), (1, "#301B60")
     ])
-    for ax, expert in zip(axes, EXPERTS):
-        dots = ax.scatter(data.PC1, data.PC2, c=data[f"{expert}_viprs"], s=.9,
-                          cmap=cmap, vmin=0, vmax=1, linewidths=0)
+    scales = [
+        ("similarity", similarity, [-.3, 0, .3, .6], "Cosine similarity"),
+        ("viprs", weight, [0, .25, .5, .75, 1], "Gate weight"),
+    ]
+    for ax, expert in zip(axes[0], EXPERTS):
         ax.set_title(expert, pad=4)
-        ax.set_xticks([-2, 0, 2])
-        ax.set_yticks([-2, 0, 2, 4])
-        ax.set_xlim(-3.85, 2.65)
-        ax.set_ylim(-3.15, 4.25)
-    fig.supxlabel("PC1", x=.48, y=.015)
+    for row, (key, cmap, ticks, label) in zip(axes, scales):
+        for ax, expert in zip(row, EXPERTS):
+            dots = ax.scatter(data.PC1, data.PC2, c=data[f"{expert}_{key}"], s=.9,
+                              cmap=cmap, vmin=ticks[0], vmax=ticks[-1], linewidths=0)
+        bounds = row[-1].get_position()
+        bar = fig.colorbar(dots, ticks=ticks, cax=fig.add_axes([.9, bounds.y0, .012, bounds.height]))
+        bar.set_label(label, labelpad=3)
+        bar.outline.set_visible(False)
+        bar.ax.tick_params(length=2)
+    axes[0, 0].set(xticks=[-2, 0, 2], yticks=[-2, 0, 2, 4],
+                   xlim=(-3.85, 2.65), ylim=(-3.15, 4.25))
+    fig.supxlabel("PC1", x=.475, y=.01)
     fig.supylabel("PC2", x=.006, y=.49)
-    bar = fig.colorbar(dots, cax=fig.add_axes([.912, .24, .012, .508]))
-    bar.set_label("Gate weight", labelpad=3)
-    bar.outline.set_visible(False)
-    bar.ax.tick_params(length=2)
     save(fig, "gate_weights")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=ROOT / "data", help="v3 release directory")
+    parser.add_argument("--figure", choices=["learning_curves", "model_comparison", "gate_weights"])
+    args = parser.parse_args()
     with mpl.rc_context(STYLE):
-        learning_curves()
-        model_comparison()
-        gate_weights()
+        if args.figure in (None, "learning_curves"):
+            learning_curves()
+        if args.figure in (None, "model_comparison"):
+            model_comparison()
+        if args.figure in (None, "gate_weights"):
+            gate_weights(args.data)
