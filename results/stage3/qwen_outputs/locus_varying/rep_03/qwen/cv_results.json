@@ -1,0 +1,122 @@
+{
+  "scenario": "locus_varying",
+  "replicate": 3,
+  "experts": "/home/mcb/users/msandl4/coursework/comp_565/project/PRSAgents/results/stage1/locus_varying/rep_03/source_weights.npz",
+  "budget": 12,
+  "fold_file": "results/stage3/folds/locus_varying/rep_03.csv",
+  "fold_seed": 0,
+  "proposed": "pc10_l20.01_linear_linear",
+  "selected": "pc10_l20.01_linear_linear",
+  "confirmation": {
+    "pc10_l20.01_linear_linear": {
+      "validation_mse": 0.24871064019180483,
+      "validation_incremental_r2": 0.09865654544753899,
+      "calibration_slope": 1.097396479053578,
+      "pc1_tercile_incremental_r2": [
+        0.07886743342896385,
+        0.07622316674836516,
+        0.13506803604275863
+      ]
+    }
+  },
+  "confirmation_rule": "fallback if validation MSE is worse than Stage 2",
+  "candidate_evaluations": 3,
+  "search_fit_attempts": 9,
+  "fit_attempts": 10,
+  "seconds": 27.122299179434776,
+  "experiments": [
+    {
+      "ok": true,
+      "oof_incremental_r2": 0.08800587048505748,
+      "oof_mse": 0.23441514555130374,
+      "paired_mse_gain": 0.0,
+      "conditional_gain_se": 0.0,
+      "residual_pc1_correlation": -0.007529526148667417,
+      "residual_genetic_squared_correlation": 0.003263451225489147,
+      "residual_genetic_pc1_correlation": 0.015078300129537611,
+      "pc1_tercile_mse_gains": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fold_mse": [
+        0.2344028720286467,
+        0.22935420299236128,
+        0.23949597907446718
+      ],
+      "name": "pc10_l20.01_linear_linear",
+      "config": {
+        "n_pc": 10,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "expert": "linear"
+      },
+      "reason": "Required Stage 2 baseline",
+      "seconds": 4.370007172226906,
+      "candidate_evaluations_used": 1,
+      "total_fit_attempts": 3
+    },
+    {
+      "ok": true,
+      "oof_incremental_r2": 0.07413063912006534,
+      "oof_mse": 0.2386627725939846,
+      "paired_mse_gain": -0.004247627042680881,
+      "conditional_gain_se": 0.0014638599544302053,
+      "residual_pc1_correlation": 0.0005456142081423688,
+      "residual_genetic_squared_correlation": 0.011977302648977391,
+      "residual_genetic_pc1_correlation": 0.023150452038423853,
+      "pc1_tercile_mse_gains": [
+        -0.006173593135643777,
+        -0.0008528488971443143,
+        -0.005718644518756914
+      ],
+      "fold_mse": [
+        0.23573468798400504,
+        0.23415583210730617,
+        0.24610896139198896
+      ],
+      "name": "pc2_l20.01_quadratic_power",
+      "config": {
+        "n_pc": 2,
+        "l2_gate": 0.01,
+        "gate": "quadratic",
+        "expert": "power"
+      },
+      "reason": "Residual correlation with genetic score times PC1 suggests a gate change more directly than PC1 alone. Curvature against the genetic score suggests trying a power expert.",
+      "seconds": 3.523401454091072,
+      "candidate_evaluations_used": 2,
+      "total_fit_attempts": 6
+    },
+    {
+      "ok": true,
+      "oof_incremental_r2": 0.07740383086156688,
+      "oof_mse": 0.2376972226776687,
+      "paired_mse_gain": -0.003282077126364993,
+      "conditional_gain_se": 0.0014023901464489186,
+      "residual_pc1_correlation": -0.003098241325086361,
+      "residual_genetic_squared_correlation": 0.013405392686165129,
+      "residual_genetic_pc1_correlation": 0.01403380967217403,
+      "pc1_tercile_mse_gains": [
+        -0.004169669950844285,
+        -0.00015456922228962452,
+        -0.0055253554418163205
+      ],
+      "fold_mse": [
+        0.23581614311504312,
+        0.2321740747195325,
+        0.2451125676571704
+      ],
+      "name": "pc2_l20.01_linear_power",
+      "config": {
+        "n_pc": 2,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "expert": "power"
+      },
+      "reason": "Residual correlation with genetic score times PC1 suggests a gate change more directly than PC1 alone. Curvature against the genetic score suggests trying a power expert.",
+      "seconds": 4.250885531306267,
+      "candidate_evaluations_used": 3,
+      "total_fit_attempts": 9
+    }
+  ]
+}
