@@ -1,0 +1,153 @@
+{
+  "scenario": "shared_effects",
+  "replicate": 5,
+  "experts": "/home/mcb/users/msandl4/coursework/comp_565/project/PRSAgents/results/stage1/shared_effects/rep_05/source_weights.npz",
+  "budget": 12,
+  "fold_file": "results/stage3/folds/shared_effects/rep_05.csv",
+  "fold_seed": 0,
+  "proposed": "pc10_l20.01_linear_linear",
+  "selected": "pc10_l20.01_linear_linear",
+  "confirmation": {
+    "pc10_l20.01_linear_linear": {
+      "validation_mse": 0.12841955888021073,
+      "validation_incremental_r2": 0.07404451234924003,
+      "calibration_slope": 0.9619199455677718,
+      "pc1_tercile_incremental_r2": [
+        0.12496889469501193,
+        0.060603623375161786,
+        0.052464259836557225
+      ]
+    }
+  },
+  "confirmation_rule": "fallback if validation MSE is worse than Stage 2",
+  "candidate_evaluations": 4,
+  "search_fit_attempts": 12,
+  "fit_attempts": 13,
+  "seconds": 30.223090440034866,
+  "experiments": [
+    {
+      "ok": true,
+      "oof_incremental_r2": 0.06717011792498595,
+      "oof_mse": 0.13381420888817525,
+      "paired_mse_gain": 0.0,
+      "conditional_gain_se": 0.0,
+      "residual_pc1_correlation": -0.001983485254396304,
+      "residual_genetic_squared_correlation": 0.01931849204285188,
+      "residual_genetic_pc1_correlation": -0.0026504502310906687,
+      "pc1_tercile_mse_gains": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fold_mse": [
+        0.13146771632723378,
+        0.1415340529808409,
+        0.12843278926105808
+      ],
+      "name": "pc10_l20.01_linear_linear",
+      "config": {
+        "n_pc": 10,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "expert": "linear"
+      },
+      "reason": "Required Stage 2 baseline",
+      "seconds": 3.3260324001312256,
+      "candidate_evaluations_used": 1,
+      "total_fit_attempts": 3
+    },
+    {
+      "ok": true,
+      "oof_incremental_r2": 0.06421071580588689,
+      "oof_mse": 0.13413497241960595,
+      "paired_mse_gain": -0.0003207635314307089,
+      "conditional_gain_se": 0.0007196942413682596,
+      "residual_pc1_correlation": -0.002767476454996437,
+      "residual_genetic_squared_correlation": 0.018159615096145967,
+      "residual_genetic_pc1_correlation": 0.01636011128715249,
+      "pc1_tercile_mse_gains": [
+        -0.0011280004160420787,
+        -0.0006101450888394323,
+        0.000777501484826651
+      ],
+      "fold_mse": [
+        0.13277289133580789,
+        0.14035417016810536,
+        0.12927056278693957
+      ],
+      "name": "pc2_l20.01_quadratic_power",
+      "config": {
+        "n_pc": 2,
+        "l2_gate": 0.01,
+        "gate": "quadratic",
+        "expert": "power"
+      },
+      "reason": "Nonlinear expert to capture complex relationships based on residual correlation with genetic score",
+      "seconds": 3.2278820127248764,
+      "candidate_evaluations_used": 2,
+      "total_fit_attempts": 6
+    },
+    {
+      "ok": true,
+      "oof_incremental_r2": 0.05989772089909817,
+      "oof_mse": 0.13489659163091056,
+      "paired_mse_gain": -0.001082382742735303,
+      "conditional_gain_se": 0.0007646770032917556,
+      "residual_pc1_correlation": -0.002789337262425529,
+      "residual_genetic_squared_correlation": -0.0006501887979482265,
+      "residual_genetic_pc1_correlation": 0.005347001882264975,
+      "pc1_tercile_mse_gains": [
+        -0.0008540680449683457,
+        -0.001288221769232231,
+        -0.001104892161259492
+      ],
+      "fold_mse": [
+        0.13345047187657966,
+        0.1407438904883829,
+        0.13048880415073733
+      ],
+      "name": "pc2_l20.1_quadratic_power",
+      "config": {
+        "n_pc": 2,
+        "l2_gate": 0.1,
+        "gate": "quadratic",
+        "expert": "power"
+      },
+      "reason": "Adjust L2 penalty to see if it improves model stability and performance",
+      "seconds": 3.328941434621811,
+      "candidate_evaluations_used": 3,
+      "total_fit_attempts": 9
+    },
+    {
+      "ok": true,
+      "oof_incremental_r2": 0.06536623092397609,
+      "oof_mse": 0.13395788757518076,
+      "paired_mse_gain": -0.00014367868700552308,
+      "conditional_gain_se": 0.0007817567105341248,
+      "residual_pc1_correlation": -0.0017248924784882237,
+      "residual_genetic_squared_correlation": 0.02546418671284096,
+      "residual_genetic_pc1_correlation": 0.015987212797637474,
+      "pc1_tercile_mse_gains": [
+        -0.0021561168892874263,
+        -0.00010072469781463322,
+        0.0018287627095886297
+      ],
+      "fold_mse": [
+        0.1324512388252567,
+        0.14089560619429403,
+        0.12851866294642822
+      ],
+      "name": "pc2_l20.001_quadratic_power",
+      "config": {
+        "n_pc": 2,
+        "l2_gate": 0.001,
+        "gate": "quadratic",
+        "expert": "power"
+      },
+      "reason": "Try a smaller L2 penalty to potentially improve model flexibility",
+      "seconds": 3.4515070766210556,
+      "candidate_evaluations_used": 4,
+      "total_fit_attempts": 12
+    }
+  ]
+}

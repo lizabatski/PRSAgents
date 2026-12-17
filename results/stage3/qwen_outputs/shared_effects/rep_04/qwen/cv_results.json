@@ -1,0 +1,132 @@
+{
+  "scenario": "shared_effects",
+  "replicate": 4,
+  "experts": "/home/mcb/users/msandl4/coursework/comp_565/project/PRSAgents/results/stage1/shared_effects/rep_04/source_weights.npz",
+  "budget": 12,
+  "fold_file": "results/stage3/folds/shared_effects/rep_04.csv",
+  "fold_seed": 0,
+  "proposed": "pc10_l20.01_linear_power",
+  "selected": "pc10_l20.01_linear_linear",
+  "confirmation": {
+    "pc10_l20.01_linear_linear": {
+      "validation_mse": 0.27083159388764,
+      "validation_incremental_r2": 0.11226817304992143,
+      "calibration_slope": 1.0144151343495942,
+      "pc1_tercile_incremental_r2": [
+        0.06415613605637338,
+        0.10384704919920251,
+        0.21761289566646236
+      ]
+    },
+    "pc10_l20.01_linear_power": {
+      "validation_mse": 0.2719403955135823,
+      "validation_incremental_r2": 0.10814790982692801,
+      "calibration_slope": 1.0204744693828578,
+      "pc1_tercile_incremental_r2": [
+        0.0707138060430238,
+        0.08307189286217109,
+        0.2147724220076912
+      ]
+    }
+  },
+  "confirmation_rule": "fallback if validation MSE is worse than Stage 2",
+  "candidate_evaluations": 3,
+  "search_fit_attempts": 9,
+  "fit_attempts": 11,
+  "seconds": 21.626872316002846,
+  "experiments": [
+    {
+      "ok": true,
+      "oof_incremental_r2": 0.10746992538894229,
+      "oof_mse": 0.2943742705708507,
+      "paired_mse_gain": 0.0,
+      "conditional_gain_se": 0.0,
+      "residual_pc1_correlation": -0.0013695336786835536,
+      "residual_genetic_squared_correlation": 0.02391410628007753,
+      "residual_genetic_pc1_correlation": -0.020398164452301568,
+      "pc1_tercile_mse_gains": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fold_mse": [
+        0.30967428380579615,
+        0.2896072612583527,
+        0.2838254513271984
+      ],
+      "name": "pc10_l20.01_linear_linear",
+      "config": {
+        "n_pc": 10,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "expert": "linear"
+      },
+      "reason": "Required Stage 2 baseline",
+      "seconds": 4.390338376164436,
+      "candidate_evaluations_used": 1,
+      "total_fit_attempts": 3
+    },
+    {
+      "ok": true,
+      "oof_incremental_r2": 0.09324900989328844,
+      "oof_mse": 0.3014896308205614,
+      "paired_mse_gain": -0.0071153602497106925,
+      "conditional_gain_se": 0.001872014872719785,
+      "residual_pc1_correlation": 0.002023284032022606,
+      "residual_genetic_squared_correlation": 0.036752204903996374,
+      "residual_genetic_pc1_correlation": -0.014815756249851078,
+      "pc1_tercile_mse_gains": [
+        -0.008034167976336383,
+        -0.001856425733033688,
+        -0.011462003746653977
+      ],
+      "fold_mse": [
+        0.313384968175094,
+        0.2964163916982031,
+        0.294657289197648
+      ],
+      "name": "pc10_l20.01_quadratic_power",
+      "config": {
+        "n_pc": 10,
+        "l2_gate": 0.01,
+        "gate": "quadratic",
+        "expert": "power"
+      },
+      "reason": "Residual correlation with genetic score times PC1 suggests a gate change more directly than PC1 alone. Curvature against the genetic score suggests trying a power expert.",
+      "seconds": 4.8300634771585464,
+      "candidate_evaluations_used": 2,
+      "total_fit_attempts": 6
+    },
+    {
+      "ok": true,
+      "oof_incremental_r2": 0.10338518593683177,
+      "oof_mse": 0.29597101522448943,
+      "paired_mse_gain": -0.0015967446536387234,
+      "conditional_gain_se": 0.0010984012700697046,
+      "residual_pc1_correlation": 0.0027183323645324107,
+      "residual_genetic_squared_correlation": 0.03771485519728335,
+      "residual_genetic_pc1_correlation": -0.0292206404634143,
+      "pc1_tercile_mse_gains": [
+        -0.002482799038289739,
+        0.002349025910579184,
+        -0.004661055001643403
+      ],
+      "fold_mse": [
+        0.3082703335289316,
+        0.29236220377266636,
+        0.2872674595627823
+      ],
+      "name": "pc10_l20.01_linear_power",
+      "config": {
+        "n_pc": 10,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "expert": "power"
+      },
+      "reason": "Residual correlation with genetic score times PC1 suggests a gate change more directly than PC1 alone. Curvature against the genetic score suggests trying a power expert.",
+      "seconds": 3.711811885237694,
+      "candidate_evaluations_used": 3,
+      "total_fit_attempts": 9
+    }
+  ]
+}
