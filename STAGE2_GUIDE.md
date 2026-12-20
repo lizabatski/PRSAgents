@@ -35,7 +35,14 @@ This is an independent teaching implementation of the same general framework, no
 4. Run nested training sizes 250, 500, 1000 and 2000 with fixed validation/test individuals; tune only with allowed training labels.
 5. Report paired comparisons across assigned replicates, explain uncertain or negative results, and freeze the Stage 2 incumbent before Stage 3.
 
-The full baseline script exports validation metrics, gate weights, fitting diagnostics, and frozen test predictions. Test labels are withheld. You create the plots, replicate aggregation, learning curves, and scientific interpretation. Stage 3 must use the same declared incumbent and implementation in both controller comparisons.
+The full baseline script exports validation metrics, gate weights, fitting diagnostics and two frozen prediction files per method. Each has columns `iid,prediction`.
+
+| File | Individuals |
+|---|---|
+| `<method>_validation_predictions.csv` | 800 validation IDs (`split == 1`) |
+| `<method>_predictions.csv` | 1,200 test IDs (`split == 2`) |
+
+Run `python code/stage2/run_suite.py` to use the fitted Stage 1 experts across all scenarios, replicates and training sizes. Test labels are withheld. Stage 3 must use the same declared incumbent and implementation in both controller comparisons.
 
 ## Optional paper implementation
 

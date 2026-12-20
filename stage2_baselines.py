@@ -85,6 +85,8 @@ def run(data, out, scores=None, train_size=None, replicate=0):
         pt = predict(St, Ct, d.dosage[it].astype(float))
         rows.append({'method': name, 'validation_incremental_r2': incremental_r2(yv,pv,Cv),
                      'validation_mse': np.mean((yv-pv)**2), 'n_train': len(y)})
+        pd.DataFrame({'iid': iv, 'prediction': pv}).to_csv(
+            out/f'{name}_validation_predictions.csv', index=False)
         pd.DataFrame({'iid': it, 'prediction': pt}).to_csv(out/f'{name}_predictions.csv',index=False)
     result=pd.DataFrame(rows); result.to_csv(out/'validation_metrics.csv',index=False)
     # A plotting-ready gate table; actual plotting remains student work.

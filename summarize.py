@@ -1,8 +1,8 @@
 """Summarize a Qwen MoEPRS agent run from its trace.json.
 
 Usage:
-    python summarize_trace.py qwen_agent_output/trace.json
-    python summarize_trace.py qwen_agent_output/trace.json --csv experiments.csv
+    python summarize.py qwen_agent_output/trace.json
+    python summarize.py qwen_agent_output/trace.json --csv experiments.csv
 """
 import argparse
 import json

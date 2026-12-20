@@ -91,7 +91,7 @@ do
 done
 ```
 
-Before assessment, freeze the prompt, tools, candidate space, budget and selection rules. For each assigned run, change the scenario and replicate in **both** commands and set `run_dir` to `results/stage3/assessment/<scenario>/rep_<two-digit-id>`. Keep development results separate.
+Before assessment, freeze the prompt, tools, candidate space, budget and selection rules. For each assigned run, change the scenario and replicate in **both** commands. The committed results use separate parent directories for Qwen and random search, shown below. Use a fresh output directory for reruns to preserve these records.
 
 ## Files and protocol
 
@@ -110,7 +110,8 @@ PRSAgents/
     ├── development/shared_effects/rep_00/
     │   ├── qwen/
     │   └── random/
-    └── assessment/<scenario>/rep_<id>/
+    ├── qwen_outputs/<scenario>/rep_<id>/qwen/
+    └── fixed_search_output/<scenario>/rep_<id>/random/
 ```
 
 | File in each controller's directory | Contents |

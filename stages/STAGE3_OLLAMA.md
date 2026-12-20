@@ -42,11 +42,9 @@ print(reply.message.content)
 
 Use `qwen3:8b`, `think=False`, and temperature 0 for the main comparison. Record the model digest from `ollama list`, Ollama version, Python package versions, hardware, and runtime. These settings improve comparability but do not guarantee identical generations. A smaller local model such as `qwen3:4b` may be used with instructor agreement; label its results separately.
 
-## 2 Reproduce the starter agent
+## 2 Check the local agent
 
-> This section describes the original course demo. For this team's three-fold CV implementation, use the [Stage 3 README](../code/stage3/README.md).
-
-The release includes `qwen_prs_agent.py`. It selects the five supplied VIPRS columns as fixed experts, fits a linear Stage 2 baseline, and exposes two tools: `evaluate_variant` and `select_variant`. It lets Qwen vary the gate PC count and penalty, returns validation diagnostics, and saves the actual conversation and tool results.
+The starter demo used supplied VIPRS scores and a single validation split. The team controller below automatically loads the matching Stage 1 export when present and evaluates candidates on three saved training folds. Check `experts` in `cv_results.json` to verify which scores were used.
 
 Run this demonstration from the project directory:
 
@@ -56,7 +54,7 @@ python code/stage3/qwen_prs_agent.py --project . --data data/shared_effects --mo
 
 Replace the example data path with your assigned scenario and replicate. Inspect `outputs/qwen_demo/trace.json` and `predictions.csv`. Find an actual tool call, its hypothesis, the returned result, and the agent's final selection. A final answer without tool calls does not demonstrate an agent loop.
 
-The original demonstration used one validation split. The command above runs the updated controller with the saved training folds. Its six-evaluation budget includes the baseline. It is a setup exercise, not the completed Stage 3 submission or evidence of a performance improvement.
+The six-evaluation setup check includes the baseline. For the full 12-candidate comparison with seeded random search, follow the [Stage 3 README](../code/stage3/README.md).
 
 ## 3 Preserve the MoE model constraints
 
