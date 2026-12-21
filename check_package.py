@@ -27,7 +27,11 @@ def main(root, full=False):
         sys.exit(f"Python 3.10 or newer required, found {sys.version.split()[0]}")
 
     manifest = json.loads((root / "manifest.json").read_text())
-    for item in manifest["files"]:
+    # The release manifest also describes starter code and documents.
+    data_files = [item for item in manifest["files"] if item["path"].startswith("data/")]
+    if not data_files:
+        raise ValueError("The release manifest contains no data files")
+    for item in data_files:
         path = root / item["path"]
         assert path.is_file(), path
         assert path.stat().st_size == item["bytes"], path
@@ -35,7 +39,8 @@ def main(root, full=False):
             assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"], path
 
     for word in FORBIDDEN:
-        hits = [p for p in root.rglob("*") if word in p.relative_to(root).as_posix()]
+        hits = [p for p in (root / "data").rglob("*")
+                if word in p.relative_to(root).as_posix()]
         assert not hits, hits[:3]
 
     common = root / "data" / "common"
@@ -82,7 +87,7 @@ def main(root, full=False):
 
     print(f"PASS: {len(SCENARIOS)} scenarios x 10 replicates = {total} datasets; "
           "shapes, fixed splits and withheld test labels verified")
-    print(f"PASS: {len(manifest['files'])} manifest files"
+    print(f"PASS: {len(data_files)} manifest data files"
           + (" with SHA256 checks" if full else " checked"))
 
 

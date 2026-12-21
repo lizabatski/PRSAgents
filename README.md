@@ -7,7 +7,7 @@ Read [the project description](COMP565_PRSAgents_project_description.pdf) first.
 1. Get the scripts and documents from this repository. Choose **Code → Download ZIP** and extract it, or clone the repository:
 
    ```bash
-   git clone https://github.com/yueliyl/PRSAgents.git
+   git clone https://github.com/lizabatski/PRSAgents.git
    cd PRSAgents
    ```
 
@@ -29,7 +29,7 @@ The repository contains the project description (`COMP565_PRSAgents_project_desc
 
 ## Downloaded data
 
-Only data is distributed as a ZIP. Extracting it creates four scenario folders (`shared_effects`, `ancestry_dependent`, `locus_varying`, `nonlinear_link`), each holding ten replicates stacked in one set of files, plus `data/common/` (shared ancestry LD and transfer-cohort genotypes). The data integrity manifest tracks these input files, so scripts and documentation can be updated independently.
+Only data is distributed as a ZIP. Extracting it creates four scenario folders (`shared_effects`, `ancestry_dependent`, `locus_varying`, `nonlinear_link`), each holding ten replicates stacked in one set of files, plus `data/common/` (shared ancestry LD and transfer-cohort genotypes). The package checker verifies the published sizes and SHA256 hashes of the 47 entries under `data/`. The starter manifest also lists the original course scripts and documents. Those entries are outside the team repository’s data integrity check.
 
 The references are starting points, not a completed student submission. Implement and explain your Stage 1 source fitting. For Stage 2, use the provided compact MoEPRS or the paper implementation; EM derivation and implementation from scratch are not required. Explain the model, run the comparisons, and interpret the evidence. For Stage 3, extend the agent's tools, evaluation and decision policy. No simulator installation or data regeneration is needed. Do not distribute outputs from the instructor's report as your own results.
 
@@ -38,7 +38,7 @@ The references are starting points, not a completed student submission. Implemen
 Use **Python 3.12 or newer**. The older Python bundled with some macOS installations will not work with these pinned packages. In this folder:
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python check_package.py --full
@@ -48,7 +48,7 @@ Windows PowerShell: use `python -m venv .venv` then `.venv\Scripts\Activate.ps1`
 
 ## Reproduce the team results
 
-Run these commands from the repository root to refit all four scenarios and ten replicates. They overwrite the corresponding files under `results/`.
+Run these commands from the repository root to refit all four scenarios and ten replicates. Stage 1 refreshes its exports under `results/stage1/`.
 
 ```bash
 python stage1_run.py --all
@@ -56,7 +56,29 @@ python code/stage1/summarize_transfer.py
 python code/stage2/run_suite.py
 ```
 
-If the Stage 1 results are already present, run just the last command. The suite reads the five fitted VIPRS scores in `results/stage1/<scenario>/rep_<id>/target_scores.csv` and writes all four methods under `results/stage2/<scenario>/<id>/<training_size>/`. The nested subsets use the same fixed scores standardized on the 2,000 training individuals. For the matched Qwen and random-search runs, follow the [Stage 3 instructions](code/stage3/README.md).
+If the Stage 1 results are already present, run just the Stage 2 command. The suite reads the five fitted VIPRS weight vectors in `results/stage1/<scenario>/rep_<id>/source_weights.npz`. It refits genotype and PRS scaling in each training subset and each training CV fold and exports all four methods to `outputs/stage2_corrected/<scenario>/<id>/<training_size>/`. The original frozen Stage 2 outputs and full-size comparisons remain in `results/stage2/`. The [learning-curve comparison](results/stage2_learning_curve_comparison.csv) records the effect of the correction. For the matched Qwen and random-search runs, follow the [Stage 3 instructions](code/stage3/README.md).
+
+Reproduce the BLocPRS comparison after Stage 2 using the same upstream revision as the runner:
+
+```bash
+git clone https://github.com/JackSong88/blocprs.git ../blocprs
+git -C ../blocprs checkout 45848cb2ac2e88cb36496bc03e6758a311dfae43
+python -m pip install statsmodels
+python code/blocprs/run_blocprs.py --blocprs ../blocprs
+```
+
+Stage 1 transfer matrices are available in `results/stage1/<scenario>/transfer_mean.csv` and `transfer_se.csv`. Each table has five discovery populations and six transfer cohorts.
+
+Build the figures from the saved results and the course data:
+
+```bash
+python code/plots/plot_results.py --figure gate_weights
+python code/plots/plot_results.py --figure model_comparison
+python code/plots/plot_results.py --figure learning_curves --stage2-results outputs/stage2_corrected --out figures/stage2_corrected
+python code/plots/plot_validation_diagnostics.py
+```
+
+The validation diagnostics script estimates the European reference share by fitting a nonnegative mixture of mean dosages from the EUR, AFR, EAS, SAS and NAT reference cohorts, with weights constrained to sum to one. It ranks validation individuals within each replicate by their fitted EUR share and uses the same three groups for all methods. Stage 3's search diagnostics use PC1 groups.
 
 ## Stage 1 single-run example
 
@@ -81,10 +103,10 @@ python stage2_demo.py data/shared_effects
 python stage2_baselines.py data/shared_effects --out outputs/stage2_demo
 ```
 
-This default uses the five supplied VIPRS score columns. To use your Stage 1 score export:
+The default rebuilds five scores from the supplied VIPRS weights. Pass the Stage 1 score CSV alongside its companion `source_weights.npz` to use the fitted team weights:
 
 ```bash
-python stage2_baselines.py data/shared_effects --scores outputs/stage1_demo/target_scores.csv --out outputs/stage2_fitted_scores
+python stage2_baselines.py data/shared_effects --scores results/stage1/shared_effects/rep_00/target_scores.csv --out outputs/stage2_fitted_scores
 ```
 
 The output contains validation R² and MSE, gate weights, a training likelihood trace, the Stage 2 configuration and frozen validation and test predictions for all four methods. Tuning uses training CV. Genotype ridge fits its scaling inside each tuning fold. `--train-size` selects a nested training subset of 250, 500, 1,000 or 2,000 individuals. Test phenotypes are withheld.

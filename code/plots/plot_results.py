@@ -215,8 +215,12 @@ def gate_weights(data_dir):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=ROOT / "data", help="v3 release directory")
+    parser.add_argument("--stage2-results", type=Path, default=DATA, help="Stage 2 sweep results")
+    parser.add_argument("--out", type=Path, default=OUT, help="Figure output directory")
     parser.add_argument("--figure", choices=["learning_curves", "model_comparison", "gate_weights"])
     args = parser.parse_args()
+    DATA = args.stage2_results
+    OUT = args.out
     with mpl.rc_context(STYLE):
         if args.figure in (None, "learning_curves"):
             learning_curves()
